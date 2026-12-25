@@ -1,0 +1,24 @@
+name: Refresh contribution graphic
+on:
+  schedule:
+    - cron: '23 12 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - run: python3 activity.py
+      - name: Publish changed graphic
+        run: |
+          git diff --quiet -- activity.svg && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- activity.svg
+          git commit -m 'Refresh the public contribution calendar' -- activity.svg
+          git push origin HEAD:main
